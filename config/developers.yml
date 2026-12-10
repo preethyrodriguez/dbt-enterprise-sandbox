@@ -1,0 +1,6 @@
+developers:
+  preethyrodriguez:
+    snowflake_user: DBT_USER_CHARLIE
+    snowflake_role: DBT_DEVELOPER_CHARLIE
+    sandbox_schema: SANDBOX_CHARLIE
+    private_key_path: .keys/charlie_rsa_key.p8

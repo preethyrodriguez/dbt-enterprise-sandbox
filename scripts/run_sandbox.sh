@@ -42,6 +42,15 @@ for arg in "$@"; do
   esac
 done
 
+
+# Automatically resolve the authenticated developer.
+
+IDENTITY_EXPORTS=$(
+  "$ROOT/.venv/bin/python" "$ROOT/scripts/resolve_identity.py"
+)
+
+eval "$IDENTITY_EXPORTS"
+
 : "${SNOWFLAKE_ACCOUNT:?Snowflake account is not configured}"
 : "${SNOWFLAKE_USER:?Developer identity is not configured}"
 : "${SNOWFLAKE_PRIVATE_KEY_PATH:?Private key path is not configured}"
