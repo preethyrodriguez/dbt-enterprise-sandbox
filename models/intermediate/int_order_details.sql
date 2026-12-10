@@ -27,10 +27,7 @@ select
     o.quantity * p.unit_price as gross_amount,
     pay.payment_amount,
     case
-        when pay.payment_status in (
-            'SUCCESS',
-            'PARTIALLY_REFUNDED'
-        )
+        when pay.payment_status = 'SUCCESS'
             then pay.payment_amount
         else 0
     end as net_revenue
