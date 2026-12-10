@@ -1,0 +1,15 @@
+.venv/
+.keys/
+.env
+.env.*
+.cache/
+target/
+logs/
+dbt_packages/
+__pycache__/
+*.pyc
+*.pem
+*.p8
+*.key
+.DS_Store
+.user.yml

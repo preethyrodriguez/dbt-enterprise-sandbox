@@ -1,0 +1,27 @@
+name: enterprise_sandbox
+version: '1.0.0'
+config-version: 2
+profile: enterprise_sandbox
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+clean-targets:
+  - target
+  - dbt_packages
+
+models:
+  enterprise_sandbox:
+    staging:
+      +database: SILVER
+      +schema: STAGING
+      +materialized: view
+    intermediate:
+      +database: SILVER
+      +schema: STAGING
+      +materialized: view
+    marts:
+      +database: GOLD
+      +schema: MARTS
+      +materialized: table

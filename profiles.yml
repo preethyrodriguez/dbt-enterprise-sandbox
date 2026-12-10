@@ -1,0 +1,63 @@
+enterprise_sandbox:
+  target: sandbox
+  outputs:
+    dev:
+      type: snowflake
+      account: '{{ env_var(''SNOWFLAKE_ACCOUNT'') }}'
+      user: '{{ env_var(''SNOWFLAKE_USER'') }}'
+      role: DBT_DEV_DEPLOYER
+      database: DEV_SILVER
+      warehouse: DEV_WH
+      schema: STAGING
+      threads: 4
+      private_key_path: '{{ env_var(''SNOWFLAKE_PRIVATE_KEY_PATH'') }}'
+    sandbox:
+      type: snowflake
+      account: '{{ env_var(''SNOWFLAKE_ACCOUNT'') }}'
+      user: '{{ env_var(''SNOWFLAKE_USER'') }}'
+      role: '{{ env_var(''DBT_SANDBOX_ROLE'', ''DBT_DEVELOPER_ALICE'') }}'
+      database: DEV_SILVER
+      warehouse: SANDBOX_WH
+      schema: '{{ env_var(''DBT_SANDBOX_SCHEMA'', ''SANDBOX_ALICE'') }}'
+      threads: 4
+      private_key_path: '{{ env_var(''SNOWFLAKE_PRIVATE_KEY_PATH'') }}'
+    ci:
+      type: snowflake
+      account: '{{ env_var(''SNOWFLAKE_ACCOUNT'') }}'
+      user: '{{ env_var(''SNOWFLAKE_CI_USER'') }}'
+      private_key_path: '{{ env_var(''SNOWFLAKE_CI_KEY_PATH'') }}'
+      role: DBT_CI_ROLE
+      database: CI_SILVER
+      warehouse: CI_WH
+      schema: '{{ env_var(''DBT_CI_SCHEMA'') }}'
+      threads: 4
+    dev_cd:
+      type: snowflake
+      account: '{{ env_var(''SNOWFLAKE_ACCOUNT'') }}'
+      user: '{{ env_var(''SNOWFLAKE_DEV_USER'') }}'
+      private_key_path: '{{ env_var(''SNOWFLAKE_DEV_KEY_PATH'') }}'
+      role: DBT_DEV_DEPLOYER
+      database: DEV_SILVER
+      warehouse: DEV_WH
+      schema: STAGING
+      threads: 4
+    prod:
+      type: snowflake
+      account: '{{ env_var(''SNOWFLAKE_ACCOUNT'') }}'
+      user: '{{ env_var(''SNOWFLAKE_PROD_USER'') }}'
+      private_key_path: '{{ env_var(''SNOWFLAKE_PROD_KEY_PATH'') }}'
+      role: DBT_PROD_DEPLOYER
+      database: PROD_SILVER
+      warehouse: PROD_WH
+      schema: STAGING
+      threads: 4
+    prod_sandbox:
+      type: snowflake
+      account: '{{ env_var(''SNOWFLAKE_ACCOUNT'') }}'
+      user: '{{ env_var(''SNOWFLAKE_USER'') }}'
+      role: '{{ env_var(''DBT_SANDBOX_ROLE'', ''DBT_DEVELOPER_ALICE'') }}'
+      database: PROD_SILVER
+      warehouse: SANDBOX_WH
+      schema: '{{ env_var(''DBT_SANDBOX_SCHEMA'', ''SANDBOX_ALICE'') }}'
+      threads: 4
+      private_key_path: '{{ env_var(''SNOWFLAKE_PRIVATE_KEY_PATH'') }}'

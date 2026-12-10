@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: ecommerce
+    database: "{{ 'PROD_BRONZE' if target.name in ['prod', 'prod_sandbox'] else 'DEV_BRONZE' }}"
+    schema: RAW
+    tables:
+      - name: customers
+        columns:
+          - name: customer_id
+            data_tests: [unique, not_null]
+      - name: products
+        columns:
+          - name: product_id
+            data_tests: [unique, not_null]
+      - name: orders
+        columns:
+          - name: order_id
+            data_tests: [unique, not_null]
+      - name: payments
+        columns:
+          - name: payment_id
+            data_tests: [unique, not_null]
