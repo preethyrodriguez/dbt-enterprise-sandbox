@@ -1,0 +1,78 @@
+name: dbt Pull Request CI
+
+on:
+  pull_request:
+    branches: [dev]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: dbt-ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_CI_USER: ${{ secrets.SNOWFLAKE_CI_USER }}
+      SNOWFLAKE_CI_KEY_PATH: /tmp/ci_rsa_key.p8
+      DBT_CI_SCHEMA: CI_PR_${{ github.event.pull_request.number }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip uninstall -y dbt-state
+          python -m pip check
+
+      - name: Configure Snowflake authentication
+        env:
+          PRIVATE_KEY: ${{ secrets.SNOWFLAKE_CI_PRIVATE_KEY }}
+        run: |
+          umask 077
+          printf '%s\n' "$PRIVATE_KEY" > "$SNOWFLAKE_CI_KEY_PATH"
+
+      - name: Retrieve latest successful DEV state
+        run: bash scripts/fetch_state.sh dev
+
+      - name: Validate connection
+        run: dbt debug --profiles-dir . --target ci
+
+      - name: Identify modified models
+        run: |
+          dbt ls --profiles-dir . --target ci             --select state:modified+             --state .cache/state/dev
+
+      - name: Build modified models
+        run: |
+          dbt build --profiles-dir . --target ci             --select state:modified+             --defer             --state .cache/state/dev             --favor-state
+
+      - name: Publish CI results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-ci-results
+          path: |
+            target/manifest.json
+            target/run_results.json
+          if-no-files-found: warn
+          retention-days: 7
+          overwrite: true
+
+      - name: Cleanup credentials
+        if: always()
+        run: rm -f "$SNOWFLAKE_CI_KEY_PATH"
